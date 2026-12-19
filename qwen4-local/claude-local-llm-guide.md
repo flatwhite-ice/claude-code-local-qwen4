@@ -1,6 +1,6 @@
 # Claude Code를 로컬 LLM(qwen4)으로 사용하기
 
-Claude Code를 Anthropic 서버 대신 내 Mac에서 돌아가는 모델에 붙여 쓰는 방법을 정리한 문서입니다. 처음 설정하는 과정부터 스크립트가 하는 일, 설정을 바꾸는 법, 문제가 생겼을 때 확인할 것까지 작성하였습니다. (바로 실행이 필요한 경우 루트의 `README.md` 확인)
+Claude Code를 Anthropic 서버 대신 내 Mac에서 돌아가는 모델에 붙여 사용하는 방법을 정리한 문서입니다. 처음 설정하는 과정부터 스크립트가 하는 일, 설정을 바꾸는 법, 문제가 생겼을 때 확인할 것까지 작성하였습니다. (바로 실행이 필요한 경우 루트의 `README.md` 확인)
 
 ## 동작 방식
 
@@ -8,7 +8,7 @@ Claude Code를 Anthropic 서버 대신 내 Mac에서 돌아가는 모델에 붙�
 Claude Code ── Anthropic API 형식 ──▶ LM Studio (localhost:1234) ──▶ qwen4-35b-a3b
 ```
 
-Claude Code는 원래 Anthropic 서버로 요청을 보냅니다. 스크립트가 이 요청 주소를 LM Studio로 바꿔 주고, LM Studio는 받은 요청을 로컬 모델에 넘깁니다. 코드와 대화 내용은 내 컴퓨터 밖으로 노출되지 않습니다.
+Claude Code의 기본동작은 Anthropic 서버로 요청을 전달합니다. 스크립트가 이 요청 주소를 LM Studio로 바꿔 주고, LM Studio는 받은 요청을 로컬 모델에 전달합니다. 코드와 대화 내용은 내 컴퓨터 밖으로 노출되지 않습니다.
 
 ## 파일 구성
 
@@ -24,8 +24,6 @@ qwen4/
 │   └── build-guide-html.py         이 문서로 HTML 버전을 만드는 스크립트
 └── build.gradle.kts, src/ …        실습용 Kotlin + Spring Boot 프로젝트
 ```
-
-이 문서를 고친 뒤에는 `qwen4` 폴더에서 `python3 qwen4-local/build-guide-html.py`를 실행해 HTML 버전도 다시 만들어 주세요.
 
 ## 준비
 
