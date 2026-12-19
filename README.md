@@ -42,14 +42,14 @@ Claude Code를 Anthropic API 대신 내 Mac에서 돌아가는 LLM에 연결해�
 
 ```
 qwen4/
-├── claude-llm.sh              Claude Code 실행 스크립트
-├── claude-llm-spring.sh       위 스크립트 + Spring 개발용 사전 허용 명령
-├── claude-llm-guide.html      전체 안내서 (브라우저용)
+├── claude-llm.sh                   Claude Code 실행 스크립트
+├── claude-llm-spring.sh            위 스크립트 + Spring 개발용 사전 허용 명령
+├── claude-local-llm-guide.html     전체 안내서 (브라우저용)
 ├── qwen4-local/
-│   ├── claude-llm-guide.md    전체 안내서 (Markdown)
+│   ├── claude-local-llm-guide.md   전체 안내서 (Markdown)
 │   ├── qwen4-chat-template.jinja
-│   └── build-guide-html.py    안내서 HTML 생성 스크립트
-└── build.gradle.kts, src/ …   실습용 Kotlin + Spring Boot 프로젝트
+│   └── build-guide-html.py         안내서 HTML 생성 스크립트
+└── build.gradle.kts, src/ …        실습용 Kotlin + Spring Boot 프로젝트
 ```
 
 ## 스크립트 동작내용
@@ -89,4 +89,4 @@ cd ~/work/my-app
 
 ## 추가내용
 
-설치 과정, 환경 변수 하나하나의 의미, 사전 허용 명령 목록, 문제 해결 방법은 [전체 안내서](qwen4-local/claude-llm-guide.md)에 정리해 두었습니다.
+설치 과정, 환경 변수 하나하나의 의미, 사전 허용 명령 목록, 문제 해결 방법은 [전체 안내서](qwen4-local/claude-local-llm-guide.md)에 정리해 두었습니다.

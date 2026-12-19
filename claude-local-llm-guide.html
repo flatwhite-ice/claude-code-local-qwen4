@@ -64,7 +64,7 @@
   <a href="#cleanup">사용종료</a>
 </nav>
 <main>
-<h1>Claude Code를 로컬 LLM(qwen4)으로 쓰기</h1>
+<h1>Claude Code를 로컬 LLM(qwen4)으로 사용하기</h1>
 <div class="byline">작성자 flatwhite · 2026-12-19</div>
 <p>Claude Code를 Anthropic 서버 대신 내 Mac에서 돌아가는 모델에 붙여 쓰는 방법을 정리한 문서입니다. 처음 설정하는 과정부터 스크립트가 하는 일, 설정을 바꾸는 법, 문제가 생겼을 때 확인할 것까지 작성하였습니다. (바로 실행이 필요한 경우 루트의 <code>README.md</code> 확인)</p>
 <h2 id="how">동작 방식</h2>
@@ -72,15 +72,15 @@
 <p>Claude Code는 원래 Anthropic 서버로 요청을 보냅니다. 스크립트가 이 요청 주소를 LM Studio로 바꿔 주고, LM Studio는 받은 요청을 로컬 모델에 넘깁니다. 코드와 대화 내용은 내 컴퓨터 밖으로 노출되지 않습니다.</p>
 <h2 id="files">파일 구성</h2>
 <pre><code>qwen4/
-├── README.md                  프로젝트 소개
-├── claude-llm.sh              Claude Code 실행 스크립트
-├── claude-llm-spring.sh       위 스크립트 + Spring 개발용 사전 허용 명령
-├── claude-llm-guide.html      이 문서의 HTML 버전
+├── README.md                       프로젝트 소개
+├── claude-llm.sh                   Claude Code 실행 스크립트
+├── claude-llm-spring.sh            위 스크립트 + Spring 개발용 사전 허용 명령
+├── claude-local-llm-guide.html     이 문서의 HTML 버전
 ├── qwen4-local/
-│   ├── claude-llm-guide.md    이 문서
+│   ├── claude-local-llm-guide.md   이 문서
 │   ├── qwen4-chat-template.jinja
-│   └── build-guide-html.py    이 문서로 HTML 버전을 만드는 스크립트
-└── build.gradle.kts, src/ …   실습용 Kotlin + Spring Boot 프로젝트</code></pre>
+│   └── build-guide-html.py         이 문서로 HTML 버전을 만드는 스크립트
+└── build.gradle.kts, src/ …        실습용 Kotlin + Spring Boot 프로젝트</code></pre>
 <p>이 문서를 고친 뒤에는 <code>qwen4</code> 폴더에서 <code>python3 qwen4-local/build-guide-html.py</code>를 실행해 HTML 버전도 다시 만들어 주세요.</p>
 <h2 id="prep">준비</h2>
 <h3>Mac 사양</h3>

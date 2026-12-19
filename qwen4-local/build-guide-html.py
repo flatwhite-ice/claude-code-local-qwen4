@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""qwen4-local/claude-llm-guide.md 로 claude-llm-guide.html 을 다시 만든다.
+"""qwen4-local/claude-local-llm-guide.md 로 claude-local-llm-guide.html 을 다시 만든다.
 
 사용법 (qwen4 폴더에서):
     python3 qwen4-local/build-guide-html.py
@@ -14,16 +14,16 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MD = HERE / "claude-llm-guide.md"
+MD = HERE / "claude-local-llm-guide.md"
 TEMPLATE = HERE / "qwen4-chat-template.jinja"
-OUT = HERE.parent / "claude-llm-guide.html"
+OUT = HERE.parent / "claude-local-llm-guide.html"
 AUTHOR = "flatwhite"
 
 # h2/h3 제목 → 목차와 링크에 쓸 id
 SLUGS = {
     "동작 방식": "how", "파일 구성": "files", "준비": "prep", "실행": "run",
     "스크립트가 하는 일": "script", "설정 바꾸기": "examples", "문제 해결": "trouble",
-    "다 쓴 뒤": "cleanup", "채팅 템플릿 바꾸기": "template", "모델 내려받기": "model",
+    "다 쓴 뒤": "cleanup", "사용종료": "cleanup", "채팅 템플릿 바꾸기": "template", "모델 내려받기": "model",
 }
 
 STYLE = """\

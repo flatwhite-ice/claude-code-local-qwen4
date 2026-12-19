@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // .tool_response.filePath' | { read -r f; case \"$f\" in */qwen4-local/claude-llm-guide.md) cd \"$CLAUDE_PROJECT_DIR\" && python3 qwen4-local/build-guide-html.py >/dev/null ;; esac; }",
+            "command": "jq -r '.tool_input.file_path // .tool_response.filePath' | { read -r f; case \"$f\" in */qwen4-local/claude-local-llm-guide.md) cd \"$CLAUDE_PROJECT_DIR\" && python3 qwen4-local/build-guide-html.py >/dev/null ;; esac; }",
             "timeout": 30,
             "statusMessage": "안내서 HTML 갱신 중"
           }

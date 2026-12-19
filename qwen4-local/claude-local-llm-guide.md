@@ -14,15 +14,15 @@ Claude Code는 원래 Anthropic 서버로 요청을 보냅니다. 스크립트�
 
 ```
 qwen4/
-├── README.md                  프로젝트 소개
-├── claude-llm.sh              Claude Code 실행 스크립트
-├── claude-llm-spring.sh       위 스크립트 + Spring 개발용 사전 허용 명령
-├── claude-llm-guide.html      이 문서의 HTML 버전
+├── README.md                       프로젝트 소개
+├── claude-llm.sh                   Claude Code 실행 스크립트
+├── claude-llm-spring.sh            위 스크립트 + Spring 개발용 사전 허용 명령
+├── claude-local-llm-guide.html     이 문서의 HTML 버전
 ├── qwen4-local/
-│   ├── claude-llm-guide.md    이 문서
+│   ├── claude-local-llm-guide.md   이 문서
 │   ├── qwen4-chat-template.jinja
-│   └── build-guide-html.py    이 문서로 HTML 버전을 만드는 스크립트
-└── build.gradle.kts, src/ …   실습용 Kotlin + Spring Boot 프로젝트
+│   └── build-guide-html.py         이 문서로 HTML 버전을 만드는 스크립트
+└── build.gradle.kts, src/ …        실습용 Kotlin + Spring Boot 프로젝트
 ```
 
 이 문서를 고친 뒤에는 `qwen4` 폴더에서 `python3 qwen4-local/build-guide-html.py`를 실행해 HTML 버전도 다시 만들어 주세요.
