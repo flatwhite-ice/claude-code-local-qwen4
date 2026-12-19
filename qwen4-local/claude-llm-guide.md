@@ -1,4 +1,4 @@
-# Claude Code를 로컬 LLM(qwen4)으로 쓰기
+# Claude Code를 로컬 LLM(qwen4)으로 사용하기
 
 Claude Code를 Anthropic 서버 대신 내 Mac에서 돌아가는 모델에 붙여 쓰는 방법을 정리한 문서입니다. 처음 설정하는 과정부터 스크립트가 하는 일, 설정을 바꾸는 법, 문제가 생겼을 때 확인할 것까지 작성하였습니다. (바로 실행이 필요한 경우 루트의 `README.md` 확인)
 
