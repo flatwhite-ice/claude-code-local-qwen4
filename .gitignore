@@ -1,0 +1,20 @@
+# Gradle / Kotlin build output
+.gradle/
+build/
+.kotlin/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA (로컬 경로, 실행 기록 포함)
+.idea/
+*.iml
+
+# Claude Code 개인 로컬 설정 (팀 공유용은 .claude/settings.json)
+.claude/settings.local.json
+
+# 로컬 환경 / OS
+local.properties
+.env
+.env.*
+*.log
+.DS_Store
