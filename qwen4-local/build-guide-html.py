@@ -24,6 +24,7 @@ SLUGS = {
     "동작 방식": "how", "파일 구성": "files", "준비": "prep", "실행": "run",
     "스크립트가 하는 일": "script", "설정 바꾸기": "examples", "문제 해결": "trouble",
     "다 쓴 뒤": "cleanup", "사용종료": "cleanup", "채팅 템플릿 바꾸기": "template", "모델 내려받기": "model",
+    "설정 변경": "examples", "사용 종료": "cleanup", "채팅 템플릿 변경": "template",
 }
 
 STYLE = """\
@@ -201,6 +202,7 @@ def build():
 <meta name="author" content="{AUTHOR}">
 <meta name="color-scheme" content="light only">
 <title>{title}</title>
+<meta name="claude:search" content="Claude Code를 LM Studio에서 돌리는 로컬 모델 qwen4에 연결해 쓰는 방법을 정리한 한국어 설정 안내서. 설치, 모델 내려받기, 채팅 템플릿 설정, 실행 스크립트 설명, 환경 변수, 사전 허용 명령, 문제 해결을 다룬다. 왼쪽 목차가 있는 밝은 문서 페이지.">
 <style>
 {STYLE}
 </style>
