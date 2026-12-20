@@ -144,8 +144,8 @@ cd ~/work/my-app
 | `ANTHROPIC_API_KEY` | 해제 | 기존 Anthropic 키가 함께 사용되지 않도록 방지 |
 | `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL` | `qwen-local` | Claude Code가 요청하는 모든 모델을 로컬 모델로 연결 |
 | `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | `$CTX` | 자동 압축 기준을 실제 컨텍스트 길이에 맞춤. 일치하지 않으면 압축이 반복됨 |
-| `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | `16000` | 출력이 과도하게 길어지는 것을 방지 |
-| `API_TIMEOUT_MS` | `1800000` (30분) | 로컬 모델은 긴 프롬프트 처리 속도가 느려 기본값 5분으로는 부족함 |
+| `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | `32000` | 응답 하나의 출력 상한. 추론이 길어져도 도구 호출 JSON이 잘리지 않도록 여유를 둠. 상한일 뿐이므로 짧은 응답의 속도에는 영향이 없음 |
+| `API_TIMEOUT_MS` | `3600000` (60분) | 로컬 모델은 긴 프롬프트 처리와 출력 생성이 느려 기본값 5분으로는 부족함. 출력 상한 32000 토큰을 모두 생성하는 경우(약 25분)까지 고려함 |
 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | `1` | 텔레메트리, 업데이트 확인 등 부가 요청을 비활성화 |
 
 ### 권한 모드
@@ -192,8 +192,8 @@ ALLOW_CMDS=(
 | `MODEL` | `qwen/qwen4-35b-a3b` | LM Studio 모델 키 (`lms ls`로 확인) |
 | `CTX` | `131072` | 컨텍스트 길이(토큰) |
 | `PORT` | `1234` | LM Studio 서버 포트 |
-| `MAX_OUT` | `16000` | 한 번에 출력하는 최대 토큰 수 |
-| `API_TIMEOUT_MS` | `1800000` | 요청 제한 시간(ms) |
+| `MAX_OUT` | `32000` | 한 번에 출력하는 최대 토큰 수 |
+| `API_TIMEOUT_MS` | `3600000` | 요청 제한 시간(ms) |
 | `LMSTUDIO_API_KEY` | `lmstudio` | LM Studio 서버의 인증을 사용하는 경우의 토큰 |
 | `FORCE_RELOAD` | `0` | `1`이면 설정이 같아도 모델을 다시 로드 |
 
@@ -211,7 +211,7 @@ MODEL=qwen/qwen3-coder-30b CTX=65536 ./claude-llm.sh
 PORT=8234 ./claude-llm.sh
 
 # 출력 길이와 제한 시간 확대
-MAX_OUT=32000 API_TIMEOUT_MS=3600000 ./claude-llm-spring.sh
+MAX_OUT=64000 API_TIMEOUT_MS=5400000 ./claude-llm-spring.sh
 
 # 설정은 유지하고 모델만 다시 로드
 FORCE_RELOAD=1 ./claude-llm.sh
@@ -244,6 +244,42 @@ MODEL=qwen/qwen3-coder-30b CTX=98304 PORT=8234 ./claude-llm-spring.sh
 | 응답이 매우 느리거나 시간 초과 발생 | `CTX`를 줄임. 대화가 길어진 경우 `/compact` 또는 `/clear` 실행. 해결되지 않으면 더 작은 모델로 변경 |
 | 현재 상태 확인 | `lms ps`로 로드된 모델, `curl http://localhost:1234/v1/models`로 서버 응답 확인 |
 | 요청과 응답 내용 확인 | 다른 터미널에서 `~/.lmstudio/bin/lms log stream` 실행 |
+| 파일 작성 중 `Failed to generate a tool call  Unterminated string in JSON` 오류 발생 | 아래 "도구 호출 JSON이 중간에 끊기는 경우" 참고 |
+
+### 도구 호출 JSON이 중간에 끊기는 경우
+
+모델이 Write 등의 도구를 호출하는 도중 LM Studio에 다음과 같은 오류가 기록되는 경우가 있습니다.
+
+```
+[ERROR] [qwen-local] Failed to generate a tool call  Unterminated string in JSON at position 799
+Model Output:  {"file_path":".../Account.kt","content":"package ...
+[ERROR] [qwen-local] Anthropic streaming error: Failed to generate a valid tool call.
+```
+
+이는 도구 호출 인자(JSON)가 완성되기 전에 모델의 출력이 중단되었다는 의미입니다. 가장 흔한 원인은 응답 하나의 출력 토큰이 `MAX_OUT`(기본값 32000)에 도달한 것입니다. Claude Code는 로컬 모델에도 추론(thinking)을 요청하므로, 모델이 추론에 출력 토큰 대부분을 사용한 뒤 파일 내용을 작성하기 시작하면 한도에 걸려 JSON이 잘립니다. 화면에 보이는 도구 호출 내용이 짧더라도 한도에 도달했을 수 있습니다.
+
+원인은 LM Studio 서버 로그에서 확인할 수 있습니다. 로그는 `~/.lmstudio/server-logs/<연-월>/<날짜>.log`에 저장되며, 오류 직전의 `eval time` 줄에서 생성한 토큰 수를 확인합니다.
+
+```bash
+grep -n -B6 'Failed to generate a tool call' ~/.lmstudio/server-logs/*/*.log | grep -E 'eval time|stop processing'
+```
+
+결과가 다음과 같다면 출력 한도에 도달한 것입니다. 아래는 `MAX_OUT=16000`으로 실행했을 때의 예입니다.
+
+```
+eval time = 688771.50 ms / 16000 tokens        # 생성 토큰 수가 MAX_OUT과 같음
+stop processing: n_tokens = 62192, truncated = 0   # 컨텍스트는 초과하지 않음
+```
+
+생성 토큰 수가 `MAX_OUT`보다 적고 `truncated = 1`이거나 `n_tokens`가 `CTX`에 가깝다면 컨텍스트 부족이 원인이며, 둘 다 해당하지 않는다면 모델이 스스로 생성을 멈춘 경우입니다.
+
+원인별 대응 방법은 다음과 같습니다.
+
+- 출력 한도 도달: Claude Code 안에서 `/effort`로 추론 수준을 낮추면 추론에 사용하는 토큰을 줄일 수 있습니다. 한도를 더 늘리려면 `MAX_OUT=64000 API_TIMEOUT_MS=5400000`처럼 제한 시간도 함께 늘립니다. 초당 약 20토큰을 생성하므로 32000 토큰은 약 25분, 64000 토큰은 약 50분이 걸립니다. 64000 토큰에 프롬프트 처리 시간까지 더하면 기본 제한 시간 60분에 근접하므로 90분(5400000)으로 지정합니다.
+- 컨텍스트 부족: `/compact`를 실행하거나 새 세션을 시작합니다. 메모리에 여유가 있다면 `CTX`를 늘립니다.
+- 모델이 생성을 멈춘 경우: 같은 요청을 다시 보내거나, 채팅 템플릿을 원래대로 되돌려 재현 여부를 확인합니다.
+
+어느 경우든 큰 파일을 한 번에 작성하지 말고 작은 파일로 나누거나, 뼈대를 먼저 작성한 뒤 Edit로 내용을 추가하도록 요청하면 오류가 줄어듭니다.
 
 ## 사용 종료
 

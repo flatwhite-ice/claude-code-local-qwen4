@@ -69,9 +69,9 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL="$ALIAS"
 # 압축 기준을 실제 컨텍스트에 맞춤 (불일치하면 autocompact 반복)
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS="$CTX"
 # 출력 폭주(128k 초과) 방지
-export CLAUDE_CODE_MAX_OUTPUT_TOKENS="${MAX_OUT:-16000}"
-# 긴 프롬프트 처리 중 5분 타임아웃 → 30분
-export API_TIMEOUT_MS="${API_TIMEOUT_MS:-1800000}"
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS="${MAX_OUT:-32000}"
+# 긴 프롬프트 처리와 긴 출력(MAX_OUT 32000)을 고려하여 5분 타임아웃 → 60분
+export API_TIMEOUT_MS="${API_TIMEOUT_MS:-3600000}"
 # 텔레메트리·업데이트 확인 등 부가 트래픽 끄기
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
