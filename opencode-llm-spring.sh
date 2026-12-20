@@ -10,6 +10,7 @@ set -euo pipefail
 MODEL="${MODEL:-qwen/qwen4-35b-a3b}"   # LM Studio 모델 키 (lms ls 로 확인)
 ALIAS="qwen-local"                      # LM Studio에서 쓸 식별자
 CTX="${CTX:-131072}"                    # 모델 컨텍스트 길이 (LM Studio 측)
+MAX_OUT="${MAX_OUT:-32000}"             # 출력 토큰 기본값
 PORT="${PORT:-1234}"
 LMS="$HOME/.lmstudio/bin/lms"
 CONFIG_FILE="opencode.jsonc"            # 프로젝트 루트의 OpenCode 설정 파일
@@ -75,6 +76,15 @@ cat > "$CONFIG_FILE" <<EOF
     "lmstudio": {
       "settings": {
         "baseURL": "http://localhost:${PORT}/v1"
+      },
+      "models": {
+        "${MODEL}": {
+          "limit": {
+            "context": ${CTX},
+            "input": ${CTX},
+            "output": ${MAX_OUT}
+          }
+        }
       }
     }
   },
