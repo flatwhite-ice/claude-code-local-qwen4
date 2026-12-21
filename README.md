@@ -32,8 +32,8 @@
 4. 작업할 프로젝트 폴더에서 스크립트를 실행합니다.
 
    ```bash
-   ./claude-llm.sh            # 기본 실행
-   ./claude-llm-spring.sh     # Gradle, Maven, Git 조회 명령을 승인 없이 실행
+   ./claude-lllm.sh            # 기본 실행
+   ./claude-lllm-spring.sh     # Gradle, Maven, Git 조회 명령을 승인 없이 실행
    ```
 
 최초 실행 시에는 모델을 메모리에 로드하므로 다소 시간이 소요됩니다.
@@ -42,8 +42,8 @@
 
 ```
 qwen4/
-├── claude-llm.sh                   Claude Code 실행 스크립트
-├── claude-llm-spring.sh            위 스크립트 + Spring 개발용 사전 허용 명령
+├── claude-lllm.sh                  Claude Code 실행 스크립트
+├── claude-lllm-spring.sh           위 스크립트 + Spring 개발용 사전 허용 명령
 ├── claude-local-llm-guide.html     전체 안내서 (브라우저용)
 ├── qwen4-local/
 │   ├── claude-local-llm-guide.md   전체 안내서 (Markdown)
@@ -65,17 +65,17 @@ qwen4/
 실행 시 명령 앞에 환경 변수를 지정합니다.
 
 ```bash
-CTX=65536 ./claude-llm.sh                          # 메모리가 부족하거나 응답이 느린 경우
-MODEL=qwen/qwen3-coder-30b ./claude-llm.sh         # 다른 모델 사용
-FORCE_RELOAD=1 ./claude-llm.sh                     # 모델 다시 로드
-./claude-llm.sh --continue                         # 이전 대화 이어서 진행
+CTX=65536 ./claude-lllm.sh                          # 메모리가 부족하거나 응답이 느린 경우
+MODEL=qwen/qwen3-coder-30b ./claude-lllm.sh         # 다른 모델 사용
+FORCE_RELOAD=1 ./claude-lllm.sh                     # 모델 다시 로드
+./claude-lllm.sh --continue                         # 이전 대화 이어서 진행
 ```
 
 다른 프로젝트에서 사용할 때에는 해당 폴더로 이동한 후 스크립트 경로를 지정하여 실행합니다.
 
 ```bash
 cd ~/work/my-app
-~/dev/qwen4/claude-llm-spring.sh
+~/dev/qwen4/claude-lllm-spring.sh
 ```
 
 ## 사용 종료

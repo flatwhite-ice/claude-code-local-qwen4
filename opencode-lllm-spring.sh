@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 # LM Studio(qwen4) 로컬 모델로 OpenCode 실행 + Kotlin/Spring Boot/Gradle 명령 사전 허용
 # 사용법: 작업할 프로젝트 폴더에서 실행 (OpenCode는 현재 폴더를 작업 대상으로 삼음)
-#   cd qwen4 && ./opencode-llm-spring.sh [opencode 인자...]
-#   CTX=98304 ./opencode-llm-spring.sh      # 모델 컨텍스트 길이 변경 (LM Studio 측)
-#   MODEL=qwen/qwen3-coder-30b ./opencode-llm-spring.sh
-#   FORCE_RELOAD=1 ./opencode-llm-spring.sh   # 설정이 같아도 모델 다시 로드
+#   cd qwen4 && ./opencode-lllm-spring.sh [opencode 인자...]
+#   CTX=98304 ./opencode-lllm-spring.sh      # 모델 컨텍스트 길이 변경 (LM Studio 측)
+#   MODEL=qwen/qwen3-coder-30b ./opencode-lllm-spring.sh
+#   FORCE_RELOAD=1 ./opencode-lllm-spring.sh   # 설정이 같아도 모델 다시 로드
 set -euo pipefail
 
 MODEL="${MODEL:-qwen/qwen4-35b-a3b}"   # LM Studio 모델 키 (lms ls 로 확인)

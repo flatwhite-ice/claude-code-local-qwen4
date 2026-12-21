@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
-# LM Studio(qwen4) 로컬 모델로 Claude Code 실행
+# LM Studio(qwen4) 로컬 모델로 Claude Code 실행 + Kotlin/Spring Boot/Gradle/Maven 명령 사전 허용
 # 사용법: 작업할 프로젝트 폴더에서 실행 (Claude Code는 현재 폴더를 작업 대상으로 삼음)
-#   cd qwen4 && ./claude-llm.sh [claude 인자...]
-#   CTX=98304 ./claude-llm.sh      # 컨텍스트 길이 변경
-#   MODEL=qwen/qwen3-coder-30b ./claude-llm.sh
-#   FORCE_RELOAD=1 ./claude-llm.sh   # 설정이 같아도 모델 다시 로드
+#   cd qwen4 && ./claude-lllm-spring.sh [claude 인자...]
+#   CTX=98304 ./claude-lllm-spring.sh      # 컨텍스트 길이 변경
+#   MODEL=qwen/qwen3-coder-30b ./claude-lllm-spring.sh
+#   FORCE_RELOAD=1 ./claude-lllm-spring.sh   # 설정이 같아도 모델 다시 로드
 set -euo pipefail
 
 MODEL="${MODEL:-qwen/qwen4-35b-a3b}"   # LM Studio 모델 키
@@ -75,7 +75,42 @@ export API_TIMEOUT_MS="${API_TIMEOUT_MS:-3600000}"
 # 텔레메트리·업데이트 확인 등 부가 트래픽 끄기
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
-# 4) 파일 편집은 자동 승인, 셸 명령 등은 확인
+# 4) Kotlin + Spring Boot + Gradle/Maven 개발용 사전 허용 명령 (이 실행에만 적용)
+#    `:*`는 접두사 일치. `&&`, `;` 등으로 이어 붙인 명령은 각각 따로 검사됨
+#    삭제·푸시 등 되돌리기 어려운 명령은 일부러 넣지 않음
+ALLOW_CMDS=(
+  # Gradle
+  "./gradlew build" "./gradlew clean" "./gradlew test" "./gradlew check"
+  "./gradlew bootRun" "./gradlew bootJar" "./gradlew assemble"
+  "./gradlew compileKotlin" "./gradlew compileTestKotlin"
+  "./gradlew ktlintCheck" "./gradlew ktlintFormat" "./gradlew detekt"
+  "./gradlew dependencies" "./gradlew tasks" "./gradlew --version"
+  "./gradlew --stop"
+  "gradle build" "gradle test" "gradle --version"
+  # Maven (Wrapper + 전역). deploy·release처럼 외부로 내보내는 목표는 제외
+  "./mvnw clean" "./mvnw compile" "./mvnw test-compile" "./mvnw test"
+  "./mvnw package" "./mvnw verify" "./mvnw install"
+  "./mvnw spring-boot:run" "./mvnw dependency:tree" "./mvnw -v" "./mvnw --version"
+  "mvn clean" "mvn compile" "mvn test-compile" "mvn test"
+  "mvn package" "mvn verify" "mvn install"
+  "mvn spring-boot:run" "mvn dependency:tree" "mvn -v" "mvn --version"
+  # JVM
+  "java -version" "java --version" "kotlin -version" "kotlinc -version"
+  # Git (읽기 + 스테이징)
+  "git status" "git diff" "git log" "git show" "git branch --list" "git add"
+  # 조회
+  "ls" "pwd" "cat" "head" "tail" "wc" "grep" "rg" "tree" "which"
+  # 로컬 서버 확인 (Spring Boot 기본 8080, actuator 등)
+  "curl -s http://localhost" "curl http://localhost"
+  "lsof -i"
+)
+allow_json=""
+for c in "${ALLOW_CMDS[@]}"; do
+  allow_json+="${allow_json:+,}\"Bash(${c}:*)\""
+done
+SETTINGS_JSON="{\"permissions\":{\"allow\":[${allow_json}]}}"
+
+# 5) 파일 편집은 자동 승인, 위 목록 밖의 셸 명령은 확인
 #    (auto 모드는 안전 판단 요청이 로컬 모델에서 시간 초과됨)
-#    Spring/Gradle 명령 사전 허용이 필요하면 claude-llm-spring.sh 사용
-exec claude --permission-mode acceptEdits "$@"
+#    --allowedTools는 인자를 여러 개 받아 뒤의 프롬프트까지 삼킬 수 있어 --settings로 전달
+exec claude --permission-mode acceptEdits --settings "$SETTINGS_JSON" "$@"
