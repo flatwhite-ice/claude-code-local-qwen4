@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 # LM Studio(qwen4) 로컬 모델로 OpenCode 실행 + Kotlin/Spring Boot/Gradle 명령 사전 허용
 # 사용법: 작업할 프로젝트 폴더에서 실행 (OpenCode는 현재 폴더를 작업 대상으로 삼음)
-#   cd qwen4 && ./opencode-llm-spring.sh [opencode 인자...]
-#   CTX=98304 ./opencode-llm-spring.sh      # 모델 컨텍스트 길이 변경 (LM Studio 측)
-#   MODEL=qwen/qwen3-coder-30b ./opencode-llm-spring.sh
-#   FORCE_RELOAD=1 ./opencode-llm-spring.sh   # 설정이 같아도 모델 다시 로드
+#   cd qwen4 && ./opencode-lllm-spring.sh [opencode 인자...]
+#   CTX=98304 ./opencode-lllm-spring.sh      # 모델 컨텍스트 길이 변경 (LM Studio 측)
+#   MODEL=qwen/qwen3-coder-30b ./opencode-lllm-spring.sh
+#   FORCE_RELOAD=1 ./opencode-lllm-spring.sh   # 설정이 같아도 모델 다시 로드
 set -euo pipefail
 
 MODEL="${MODEL:-qwen/qwen4-35b-a3b}"   # LM Studio 모델 키 (lms ls 로 확인)
@@ -58,17 +58,33 @@ else
 fi
 
 # 3) OpenCode 설정 파일 작성 (프로젝트 루트)
-#    이미 opencode.jsonc가 있으면 덮어쓰지 않고 경고를 남긴 후 중단합니다.
+#    이미 opencode.jsonc가 있으면 사용자에게 선택지를 제시합니다.
 if [[ -f "$CONFIG_FILE" ]]; then
   echo "⚠ $CONFIG_FILE 파일이 이미 존재합니다."
-  echo "   기존 설정을 덮어쓰지 않기 위해 실행을 중단합니다."
-  echo "   파일을 백업하거나 제거한 후 다시 실행하세요."
-  exit 1
-fi
-#    OpenCode 2는 http://127.0.0.1:1234 에서 LM Studio를 자동 발견하므로
-#    별도 provider 블록이 없어도 되지만, 명시적으로 baseURL을 지정해 둡니다.
-#    권한 규칙은 opencode.jsonc의 permissions 배열에 정의합니다.
-cat > "$CONFIG_FILE" <<EOF
+  echo "   1) 기존 $CONFIG_FILE 내용으로 OpenCode를 엽니다 (설정 변경 없음)"
+  echo "   2) 취소 (스크립트 종료)"
+  echo "   참고: 스크립트 기본값으로 덮어쓰려면 $CONFIG_FILE 을 삭제한 후 다시 실행하세요."
+  echo ""
+  read -k 1 "?선택하세요 (1/2): " choice
+  echo ""
+  case "$choice" in
+    1)
+      echo "▶ 기존 $CONFIG_FILE 을 사용합니다."
+      ;;
+    2)
+      echo "▶ 사용자 취소로 스크립트를 종료합니다."
+      exit 1
+      ;;
+    *)
+      echo "▶ 잘못된 입력입니다. 스크립트를 종료합니다."
+      exit 1
+      ;;
+  esac
+else
+  #    OpenCode 2는 http://127.0.0.1:1234 에서 LM Studio를 자동 발견하므로
+  #    별도 provider 블록이 없어도 되지만, 명시적으로 baseURL을 지정해 둡니다.
+  #    권한 규칙은 opencode.jsonc의 permissions 배열에 정의합니다.
+  cat > "$CONFIG_FILE" <<EOF
 {
   "\$schema": "https://opencode.ai/config.json",
   "model": "lmstudio/${MODEL}",
@@ -136,8 +152,10 @@ cat > "$CONFIG_FILE" <<EOF
   ]
 }
 EOF
+  echo "▶ 설정 파일 작성: $CONFIG_FILE (모델: lmstudio/${MODEL})"
+fi
 
-echo "▶ 설정 파일 작성: $CONFIG_FILE (모델: lmstudio/${MODEL})"
-
-# 4) OpenCode 실행 (권한 자동 승인: --auto, 모델 지정: --model)
-exec opencode --auto --model "lmstudio/${MODEL}" "$@"
+# 4) OpenCode 실행 (권한 자동 승인: --auto)
+#    opencode run은 메시지를 반드시 요구하므로, 대화형 세션 연속을 위해
+#    opencode(TUI) 명령어를 사용합니다. 모델은 opencode.jsonc에서 지정됩니다.
+exec opencode --auto "$@"

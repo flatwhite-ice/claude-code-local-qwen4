@@ -66,7 +66,7 @@
 </nav>
 <main>
 <h1>Claude Code를 로컬 LLM(qwen4)으로 사용하기</h1>
-<div class="byline">작성자 flatwhite · 2026-12-20</div>
+<div class="byline">작성자 flatwhite · 2026-12-21</div>
 <p>이 문서는 Claude Code를 Anthropic 서버 대신 사용자의 Mac에서 실행되는 모델에 연결하여 사용하는 방법을 정리한 안내서입니다. 초기 설정 과정, 스크립트의 동작, 설정 변경 방법, 문제 발생 시 확인 사항을 차례로 설명합니다. (바로 실행하려는 경우에는 루트의 <code>README.md</code>를 참고하시기 바랍니다.)</p>
 <h2 id="how">동작 방식</h2>
 <pre><code>Claude Code ── Anthropic API 형식 ──▶ LM Studio (localhost:1234) ──▶ qwen4-35b-a3b</code></pre>
@@ -74,8 +74,8 @@
 <h2 id="files">파일 구성</h2>
 <pre><code>qwen4/
 ├── README.md                       프로젝트 소개
-├── claude-llm.sh                   Claude Code 실행 스크립트
-├── claude-llm-spring.sh            위 스크립트 + Spring 개발용 사전 허용 명령
+├── claude-lllm.sh                  Claude Code 실행 스크립트
+├── claude-lllm-spring.sh           위 스크립트 + Spring 개발용 사전 허용 명령
 ├── claude-local-llm-guide.html     이 문서의 HTML 버전
 ├── qwen4-local/
 │   ├── claude-local-llm-guide.md   이 문서
@@ -105,7 +105,7 @@ claude --version</code></pre>
   <li>Advanced → Chat Template의 기존 내용을 삭제하고 템플릿 파일의 내용을 붙여 넣습니다. <code>qwen4</code> 폴더에서 아래 명령을 실행하면 파일 내용이 클립보드에 복사됩니다.
 <pre><code>pbcopy &lt; qwen4-local/qwen4-chat-template.jinja</code></pre></li>
   <li>설정을 저장한 후 모델을 다시 로드합니다.
-<pre><code>FORCE_RELOAD=1 ./claude-llm.sh</code></pre></li>
+<pre><code>FORCE_RELOAD=1 ./claude-lllm.sh</code></pre></li>
 </ol>
 <p>메뉴 이름은 LM Studio 버전에 따라 다소 다를 수 있습니다. 템플릿은 모델 설정에 저장되므로 실행할 때마다 다시 입력할 필요는 없습니다.</p>
 <p>템플릿의 주요 동작은 다음과 같습니다.</p>
@@ -348,14 +348,14 @@ claude --version</code></pre>
 </details>
 <h2 id="run">실행</h2>
 <pre><code>cd qwen4
-./claude-llm.sh            <span class="c"># 기본 실행</span>
-./claude-llm-spring.sh     <span class="c"># Gradle, Maven, Git 조회 명령을 승인 없이 실행</span></code></pre>
+./claude-lllm.sh            <span class="c"># 기본 실행</span>
+./claude-lllm-spring.sh     <span class="c"># Gradle, Maven, Git 조회 명령을 승인 없이 실행</span></code></pre>
 <p>Claude Code는 실행한 폴더를 작업 대상으로 인식합니다. 따라서 작업할 프로젝트 폴더에서 실행하시기 바랍니다. 다른 프로젝트에서 사용할 때에는 해당 폴더로 이동한 후 스크립트를 실행합니다.</p>
 <pre><code>cd ~/work/my-app
-./claude-llm-spring.sh</code></pre>
+./claude-lllm-spring.sh</code></pre>
 <p>최초 실행 시에는 모델을 메모리에 로드하므로 시간이 소요됩니다. 이후 실행부터는 이미 로드된 모델을 그대로 사용합니다.</p>
 <h2 id="script">스크립트가 하는 일</h2>
-<p>두 스크립트는 대부분 동일합니다. 차이점은 <code>claude-llm-spring.sh</code>가 Claude Code를 실행할 때 사전 허용 명령 목록을 함께 전달한다는 점뿐입니다.</p>
+<p>두 스크립트는 대부분 동일합니다. 차이점은 <code>claude-lllm-spring.sh</code>가 Claude Code를 실행할 때 사전 허용 명령 목록을 함께 전달한다는 점뿐입니다.</p>
 <h3>LM Studio 서버 실행</h3>
 <p><code>http://localhost:1234/v1/models</code>가 응답하지 않으면 <code>lms server start</code>로 서버를 실행합니다. 서버가 이미 실행 중이면 이 단계를 건너뜁니다.</p>
 <h3>모델 로드</h3>
@@ -385,7 +385,7 @@ claude --version</code></pre>
 <h3>권한 모드</h3>
 <p>Claude Code는 <code>acceptEdits</code> 모드로 실행됩니다. 파일 수정은 즉시 적용하고, 셸 명령은 실행 전에 사용자의 승인을 요청합니다.</p>
 <p>auto 모드를 사용하지 않는 이유는 다음과 같습니다. auto 모드는 도구를 사용할 때마다 해당 동작이 안전한지 모델에게 별도로 확인합니다. 로컬 환경에서는 이 확인 요청도 같은 모델로 전송되는데, 슬롯이 하나이므로 확인 요청이 들어올 때마다 본 대화의 KV 캐시가 밀려납니다. 그 결과 긴 프롬프트를 매번 처음부터 다시 처리하게 되어 시간 초과가 발생합니다.</p>
-<h3>claude-llm-spring.sh의 사전 허용 명령</h3>
+<h3>claude-lllm-spring.sh의 사전 허용 명령</h3>
 <p>Spring 개발에서 자주 사용하는 명령은 승인 없이 실행됩니다. 허용된 명령은 모두 64개입니다.</p>
 <table>
   <tr><th>분류</th><th>명령</th></tr>
@@ -419,29 +419,29 @@ claude --version</code></pre>
 </table>
 <p>주요 사용 예시는 다음과 같습니다.</p>
 <pre><code><span class="c"># 메모리가 부족하거나 응답이 느린 경우 (32GB 환경에서 우선 권장)</span>
-CTX=65536 ./claude-llm.sh
+CTX=65536 ./claude-lllm.sh
 
 <span class="c"># 더 작은 모델로 변경 (Qwen3 Coder 30B, 약 17GB). 최초 1회는 모델을 먼저 내려받음</span>
 ~/.lmstudio/bin/lms get qwen/qwen3-coder-30b
-MODEL=qwen/qwen3-coder-30b CTX=65536 ./claude-llm.sh
+MODEL=qwen/qwen3-coder-30b CTX=65536 ./claude-lllm.sh
 
 <span class="c"># 1234 포트를 다른 프로그램이 사용 중인 경우</span>
-PORT=8234 ./claude-llm.sh
+PORT=8234 ./claude-lllm.sh
 
 <span class="c"># 출력 길이와 제한 시간 확대</span>
-MAX_OUT=64000 API_TIMEOUT_MS=5400000 ./claude-llm-spring.sh
+MAX_OUT=64000 API_TIMEOUT_MS=5400000 ./claude-lllm-spring.sh
 
 <span class="c"># 설정은 유지하고 모델만 다시 로드</span>
-FORCE_RELOAD=1 ./claude-llm.sh
+FORCE_RELOAD=1 ./claude-lllm.sh
 
 <span class="c"># 여러 설정을 함께 변경</span>
-MODEL=qwen/qwen3-coder-30b CTX=98304 PORT=8234 ./claude-llm-spring.sh</code></pre>
+MODEL=qwen/qwen3-coder-30b CTX=98304 PORT=8234 ./claude-lllm-spring.sh</code></pre>
 <h3>Claude Code 옵션 전달</h3>
 <p>스크립트 뒤에 지정한 인자는 그대로 <code>claude</code> 명령에 전달됩니다.</p>
-<pre><code>./claude-llm.sh --continue      <span class="c"># 마지막 대화 이어서 진행</span>
-./claude-llm.sh --resume        <span class="c"># 이전 대화 목록에서 선택하여 이어서 진행</span>
-./claude-llm-spring.sh "UserService에 이메일 중복 검사를 추가하고 테스트를 돌려줘"
-./claude-llm-spring.sh -p "./gradlew test 결과를 요약해줘"   <span class="c"># 대화창 없이 한 번만 실행</span></code></pre>
+<pre><code>./claude-lllm.sh --continue      <span class="c"># 마지막 대화 이어서 진행</span>
+./claude-lllm.sh --resume        <span class="c"># 이전 대화 목록에서 선택하여 이어서 진행</span>
+./claude-lllm-spring.sh "UserService에 이메일 중복 검사를 추가하고 테스트를 돌려줘"
+./claude-lllm-spring.sh -p "./gradlew test 결과를 요약해줘"   <span class="c"># 대화창 없이 한 번만 실행</span></code></pre>
 <p><code>--permission-mode</code>는 스크립트에서 이미 지정하므로 별도로 전달하지 마십시오. 권한 모드를 변경하려면 스크립트 마지막 줄의 <code>exec claude ...</code>를 수정하시기 바랍니다.</p>
 <h2 id="trouble">문제 해결</h2>
 <table>
